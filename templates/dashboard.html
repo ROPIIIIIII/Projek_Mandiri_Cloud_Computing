@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Layanan | Puskesmas Pasawahan - Sistem Informasi Klinik{% endblock %}
+
+{% block content %}
+<!-- Hero Header -->
+<div class="hero-strip p-4 mb-4">
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge bg-white text-pkm border border-success-subtle rounded-pill px-3 py-1">
+          <i class="bi bi-activity me-1"></i>Layanan Aktif
+        </span>
+        {% if current_role == 'ADMIN' %}
+        <span class="badge rounded-pill badge-role-admin px-3 py-1">
+          <i class="bi bi-shield-check me-1"></i>Mode Akses: Penuh (ADMIN)
+        </span>
+        {% else %}
+        <span class="badge rounded-pill badge-role-user px-3 py-1">
+          <i class="bi bi-eye me-1"></i>Mode Akses: Read-Only (USER)
+        </span>
+        {% endif %}
+      </div>
+      <h1 class="h3 fw-bold text-pkm mb-1">Ringkasan Layanan &amp; Jadwal Klinik</h1>
+      <p class="text-secondary mb-0">
+        Selamat datang, <strong>{{ current_username }}</strong>. Berikut informasi ketersediaan dokter dan kuota harian di Puskesmas Pasawahan.
+      </p>
+    </div>
+
+    {% if current_role == 'ADMIN' %}
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('jadwal_tambah') }}" class="btn btn-pkm">
+        <i class="bi bi-plus-circle me-1"></i>Tambah Jadwal
+      </a>
+      <a href="{{ url_for('admin_panel') }}" class="btn btn-outline-pkm bg-white">
+        <i class="bi bi-shield-lock me-1"></i>Panel Admin
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="kpi-card p-3 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon kpi-icon-teal flex-shrink-0">
+        <i class="bi bi-building-fill-check"></i>
+      </div>
+      <div>
+        <div class="text-muted small fw-medium">Poli Aktif</div>
+        <div class="fs-3 fw-bold text-pkm lh-sm">{{ summary.total_poli }}</div>
+        <div class="small text-muted">Unit layanan klinik</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <div class="kpi-card p-3 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon kpi-icon-emerald flex-shrink-0">
+        <i class="bi bi-person-badge-fill"></i>
+      </div>
+      <div>
+        <div class="text-muted small fw-medium">Dokter / Nakes Bertugas</div>
+        <div class="fs-3 fw-bold text-success lh-sm">{{ summary.total_dokter }}</div>
+        <div class="small text-muted">Jadwal terdaftar</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <div class="kpi-card p-3 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon kpi-icon-cyan flex-shrink-0">
+        <i class="bi bi-people-fill"></i>
+      </div>
+      <div>
+        <div class="text-muted small fw-medium">Total Kuota Harian</div>
+        <div class="fs-3 fw-bold text-info-emphasis lh-sm">{{ summary.total_kuota }}</div>
+        <div class="small text-muted">Pasien per hari</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <div class="kpi-card p-3 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon kpi-icon-amber flex-shrink-0">
+        <i class="bi bi-calendar2-check-fill"></i>
+      </div>
+      <div>
+        <div class="text-muted small fw-medium">Jadwal Tersedia</div>
+        <div class="fs-3 fw-bold text-warning-emphasis lh-sm">{{ summary.total_tersedia }}</div>
+        <div class="small text-muted">Dari {{ summary.total_dokter }} jadwal</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabel Jadwal Praktik Dokter -->
+<div class="card card-pkm overflow-hidden">
+  <div class="card-header bg-white border-bottom py-3 px-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <h2 class="h5 fw-bold text-pkm mb-0">
+          <i class="bi bi-calendar-week-fill me-2"></i>Jadwal Praktik Dokter
+        </h2>
+        <small class="text-muted">Menampilkan {{ jadwal_list|length }} jadwal layanan Puskesmas Pasawahan</small>
+      </div>
+
+      <form method="get" action="{{ url_for('dashboard') }}" class="d-flex flex-wrap gap-2">
+        <select name="poli" class="form-select form-select-sm" style="width: auto; min-width: 155px;" aria-label="Filter Poli">
+          <option value="">Semua Poli</option>
+          {% for poli in allowed_poli %}
+          <option value="{{ poli }}" {% if selected_poli == poli %}selected{% endif %}>{{ poli }}</option>
+          {% endfor %}
+        </select>
+        <input
+          type="text"
+          name="q"
+          class="form-control form-control-sm"
+          style="width: auto; min-width: 200px;"
+          placeholder="Cari dokter atau kode..."
+          value="{{ search_query }}"
+          aria-label="Cari dokter atau kode jadwal"
+        >
+        <button type="submit" class="btn btn-sm btn-pkm px-3">
+          <i class="bi bi-search me-1"></i>Filter
+        </button>
+        {% if search_query or selected_poli %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover table-pkm mb-0">
+      <thead>
+        <tr>
+          <th class="ps-4">Kode Jadwal</th>
+          <th>Nama Dokter / Nakes</th>
+          <th>Poli</th>
+          <th>Hari Praktik</th>
+          <th>Jam Praktik</th>
+          <th class="text-center">Kuota / Hari</th>
+          <th class="text-center">Status</th>
+          {% if current_role == 'ADMIN' %}
+          <th class="text-center pe-4">Aksi</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in jadwal_list %}
+        <tr>
+          <td class="ps-4 fw-semibold font-monospace text-pkm">{{ row.kode_jadwal }}</td>
+          <td class="fw-semibold">{{ row.nama_dokter }}</td>
+          <td><span class="badge rounded-pill badge-poli px-3 py-1">{{ row.poli }}</span></td>
+          <td>{{ row.hari_praktik }}</td>
+          <td class="text-nowrap"><i class="bi bi-clock text-muted me-1"></i>{{ row.jam_praktik }}</td>
+          <td class="text-center">
+            <span class="fw-semibold">{{ row.kuota_harian }}</span> <small class="text-muted">pasien</small>
+          </td>
+          <td class="text-center">
+            {% if row.status == 'Tersedia' %}
+            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-1">
+              <i class="bi bi-check-circle-fill me-1"></i>Tersedia
+            </span>
+            {% else %}
+            <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-3 py-1">
+              <i class="bi bi-x-circle-fill me-1"></i>Penuh
+            </span>
+            {% endif %}
+          </td>
+          {% if current_role == 'ADMIN' %}
+          <td class="text-center pe-4 text-nowrap">
+            <a href="{{ url_for('jadwal_edit', jadwal_id=row.id) }}" class="btn btn-sm btn-outline-pkm me-1" title="Edit Jadwal">
+              <i class="bi bi-pencil-square"></i> Edit
+            </a>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger"
+              data-bs-toggle="modal"
+              data-bs-target="#hapusDashboardModal{{ row.id }}"
+              title="Hapus Jadwal"
+            >
+              <i class="bi bi-trash"></i> Hapus
+            </button>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="{% if current_role == 'ADMIN' %}8{% else %}7{% endif %}" class="text-center py-5 text-muted">
+            <i class="bi bi-calendar-x fs-2 d-block mb-2 text-pkm opacity-50"></i>
+            Tidak ada jadwal dokter yang sesuai dengan filter pencarian.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if current_role != 'ADMIN' %}
+  <div class="card-footer bg-pkm-soft border-top py-2 px-4 small text-secondary">
+    <i class="bi bi-shield-exclamation text-pkm me-1"></i>
+    Akun Anda memiliki hak akses <strong>Read-only (USER)</strong>. Perubahan jadwal dan data rekam medis pasien hanya dapat dilakukan oleh petugas <strong>ADMIN</strong>.
+  </div>
+  {% endif %}
+</div>
+
+{% if current_role == 'ADMIN' %}
+  {% for row in jadwal_list %}
+  <div class="modal fade" id="hapusDashboardModal{{ row.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-danger-subtle text-danger-emphasis">
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>Konfirmasi Hapus Jadwal
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          Apakah Anda yakin ingin menghapus jadwal <strong>{{ row.kode_jadwal }}</strong> atas nama <strong>{{ row.nama_dokter }}</strong> ({{ row.poli }})?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <form method="post" action="{{ url_for('jadwal_hapus', jadwal_id=row.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">
+              <i class="bi bi-trash me-1"></i>Ya, Hapus
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

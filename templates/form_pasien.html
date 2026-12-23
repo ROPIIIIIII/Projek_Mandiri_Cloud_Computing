@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Tambah Kunjungan Pasien | Puskesmas Pasawahan{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}" class="text-pkm text-decoration-none">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('admin_panel') }}" class="text-pkm text-decoration-none">Panel Admin</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Tambah Kunjungan Pasien</li>
+  </ol>
+</nav>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card card-pkm overflow-hidden">
+      <div class="card-header bg-white border-bottom py-3 px-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <div>
+            <h1 class="h5 fw-bold text-pkm mb-0">
+              <i class="bi bi-person-plus-fill me-2"></i>Tambah Data Kunjungan Pasien
+            </h1>
+            <small class="text-muted">Pencatatan data kunjungan oleh Petugas Loket / Admin Puskesmas.</small>
+          </div>
+          <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle">
+            <i class="bi bi-lock-fill me-1"></i>Data Sensitif Medis
+          </span>
+        </div>
+      </div>
+
+      <div class="card-body p-4">
+        <div class="sensitive-banner px-3 py-2 small d-flex align-items-center gap-2 mb-4">
+          <i class="bi bi-shield-lock-fill fs-5"></i>
+          <span>Data yang disimpan dilindungi kontrol akses RBAC (khusus role <strong>ADMIN</strong>) dan detail keluhan tidak dicatat ke dalam log server.</span>
+        </div>
+
+        <form method="post" action="{{ url_for('pasien_tambah') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="row g-3">
+            <div class="col-md-5">
+              <label for="no_rm" class="form-label fw-semibold small">Nomor Rekam Medis <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control text-uppercase"
+                id="no_rm"
+                name="no_rm"
+                value="{{ form_data.no_rm }}"
+                placeholder="Contoh: RM-2026-004"
+                maxlength="25"
+                required
+              >
+              <div class="form-text">Format unik huruf kapital, angka, atau tanda hubung.</div>
+            </div>
+
+            <div class="col-md-7">
+              <label for="nama_pasien" class="form-label fw-semibold small">Nama Lengkap Pasien <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                id="nama_pasien"
+                name="nama_pasien"
+                value="{{ form_data.nama_pasien }}"
+                placeholder="Masukkan nama pasien"
+                maxlength="100"
+                required
+              >
+            </div>
+
+            <div class="col-md-6">
+              <label for="poli_tujuan" class="form-label fw-semibold small">Poli Tujuan <span class="text-danger">*</span></label>
+              <select class="form-select" id="poli_tujuan" name="poli_tujuan" required>
+                {% for poli in allowed_poli %}
+                <option value="{{ poli }}" {% if form_data.poli_tujuan == poli %}selected{% endif %}>{{ poli }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label for="tanggal_kunjungan" class="form-label fw-semibold small">Tanggal Kunjungan <span class="text-danger">*</span></label>
+              <input
+                type="date"
+                class="form-control"
+                id="tanggal_kunjungan"
+                name="tanggal_kunjungan"
+                value="{{ form_data.tanggal_kunjungan or today_iso }}"
+                required
+              >
+            </div>
+
+            <div class="col-12">
+              <label for="keluhan" class="form-label fw-semibold small">Keluhan Utama <span class="text-danger">*</span></label>
+              <textarea
+                class="form-control"
+                id="keluhan"
+                name="keluhan"
+                rows="3"
+                maxlength="300"
+                placeholder="Tuliskan keluhan pasien secara ringkas..."
+                required
+              >{{ form_data.keluhan }}</textarea>
+              <div class="form-text">Maksimal 300 karakter.</div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a href="{{ url_for('admin_panel') }}" class="btn btn-outline-secondary px-4">
+              <i class="bi bi-arrow-left me-1"></i>Batal
+            </a>
+            <button type="submit" class="btn btn-pkm px-4">
+              <i class="bi bi-save-fill me-1"></i>Simpan Data Pasien
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

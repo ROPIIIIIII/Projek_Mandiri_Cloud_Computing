@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit Jadwal{% else %}Tambah Jadwal{% endif %} | Puskesmas Pasawahan{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}" class="text-pkm text-decoration-none">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('admin_panel') }}" class="text-pkm text-decoration-none">Panel Admin</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{% if mode == 'edit' %}Edit Jadwal Dokter{% else %}Tambah Jadwal Dokter{% endif %}</li>
+  </ol>
+</nav>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card card-pkm overflow-hidden">
+      <div class="card-header bg-white border-bottom py-3 px-4">
+        <h1 class="h5 fw-bold text-pkm mb-0">
+          {% if mode == 'edit' %}
+          <i class="bi bi-pencil-square me-2"></i>Edit Jadwal Praktik Dokter
+          {% else %}
+          <i class="bi bi-calendar-plus-fill me-2"></i>Tambah Jadwal Praktik Dokter
+          {% endif %}
+        </h1>
+        <small class="text-muted">Seluruh kolom wajib diisi sesuai format layanan Puskesmas Pasawahan.</small>
+      </div>
+
+      <div class="card-body p-4">
+        <form
+          method="post"
+          action="{% if mode == 'edit' %}{{ url_for('jadwal_edit', jadwal_id=jadwal_id) }}{% else %}{{ url_for('jadwal_tambah') }}{% endif %}"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="row g-3">
+            <div class="col-md-5">
+              <label for="kode_jadwal" class="form-label fw-semibold small">Kode Jadwal <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control text-uppercase"
+                id="kode_jadwal"
+                name="kode_jadwal"
+                value="{{ form_data.kode_jadwal }}"
+                placeholder="Contoh: JDW-006"
+                maxlength="20"
+                required
+              >
+              <div class="form-text">Huruf kapital, angka, atau tanda hubung (unik).</div>
+            </div>
+
+            <div class="col-md-7">
+              <label for="poli" class="form-label fw-semibold small">Poli Layanan <span class="text-danger">*</span></label>
+              <select class="form-select" id="poli" name="poli" required>
+                {% for poli in allowed_poli %}
+                <option value="{{ poli }}" {% if form_data.poli == poli %}selected{% endif %}>{{ poli }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label for="nama_dokter" class="form-label fw-semibold small">Nama Dokter / Tenaga Kesehatan <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                id="nama_dokter"
+                name="nama_dokter"
+                value="{{ form_data.nama_dokter }}"
+                placeholder="Contoh: dr. Rina Marlina"
+                maxlength="100"
+                required
+              >
+            </div>
+
+            <div class="col-md-6">
+              <label for="hari_praktik" class="form-label fw-semibold small">Hari Praktik <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                id="hari_praktik"
+                name="hari_praktik"
+                value="{{ form_data.hari_praktik }}"
+                placeholder="Contoh: Senin - Jumat"
+                maxlength="60"
+                required
+              >
+            </div>
+
+            <div class="col-md-6">
+              <label for="jam_praktik" class="form-label fw-semibold small">Jam Praktik <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                id="jam_praktik"
+                name="jam_praktik"
+                value="{{ form_data.jam_praktik }}"
+                placeholder="Contoh: 08:00 - 12:00"
+                maxlength="40"
+                required
+              >
+            </div>
+
+            <div class="col-md-6">
+              <label for="kuota_harian" class="form-label fw-semibold small">Kuota Harian (Pasien) <span class="text-danger">*</span></label>
+              <input
+                type="number"
+                class="form-control"
+                id="kuota_harian"
+                name="kuota_harian"
+                value="{{ form_data.kuota_harian }}"
+                min="1"
+                max="500"
+                required
+              >
+            </div>
+
+            <div class="col-md-6">
+              <label for="status" class="form-label fw-semibold small">Status Ketersediaan <span class="text-danger">*</span></label>
+              <select class="form-select" id="status" name="status" required>
+                {% for st in allowed_status %}
+                <option value="{{ st }}" {% if form_data.status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a href="{{ url_for('admin_panel') }}" class="btn btn-outline-secondary px-4">
+              <i class="bi bi-arrow-left me-1"></i>Batal
+            </a>
+            <button type="submit" class="btn btn-pkm px-4">
+              <i class="bi bi-save-fill me-1"></i>
+              {% if mode == 'edit' %}Simpan Perubahan{% else %}Simpan Jadwal{% endif %}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

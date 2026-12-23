@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Masuk | Puskesmas Pasawahan - Sistem Informasi Klinik{% endblock %}
+{% block main_class %}py-5 d-flex align-items-center login-wrapper{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center g-0">
+  <div class="col-12 col-md-10 col-lg-9 col-xl-8">
+    <div class="card card-pkm overflow-hidden shadow-lg border-0">
+      <div class="row g-0">
+        <!-- Panel Info Layanan -->
+        <div class="col-md-5 text-white p-4 p-lg-5 d-flex flex-column justify-content-between" style="background: linear-gradient(160deg, #115e59 0%, #0f766e 55%, #0d9488 100%);">
+          <div>
+            <div class="d-inline-flex align-items-center justify-content-center rounded-4 mb-4" style="width: 56px; height: 56px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.28);">
+              <i class="bi bi-hospital fs-2"></i>
+            </div>
+            <h1 class="h4 fw-bold mb-2">Puskesmas Pasawahan</h1>
+            <p class="small opacity-90 mb-4">
+              Portal Sistem Informasi Layanan &amp; Jadwal Praktik Klinik terpadu untuk mendukung pelayanan kesehatan yang tertib, aman, dan transparan.
+            </p>
+            <div class="d-flex flex-column gap-2 small opacity-90">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-calendar2-check-fill text-warning"></i>
+                <span>Jadwal Praktik 5 Poli Layanan</span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-shield-lock-fill text-warning"></i>
+                <span>Kontrol Akses Berbasis Peran (RBAC)</span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-journal-check text-warning"></i>
+                <span>Audit &amp; Security Logging Aktif</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 mt-4 border-top border-light border-opacity-25 small opacity-75">
+            <i class="bi bi-lock-fill me-1"></i> Kata sandi disimpan dalam bentuk hash terenkripsi.
+          </div>
+        </div>
+
+        <!-- Panel Form Login -->
+        <div class="col-md-7 p-4 p-lg-5 bg-white">
+          <div class="mb-4">
+            <span class="badge bg-pkm-soft text-pkm border border-success-subtle rounded-pill px-3 py-2 mb-2">
+              <i class="bi bi-person-badge me-1"></i> Autentikasi Pengguna
+            </span>
+            <h2 class="h4 fw-bold text-dark mb-1">Masuk ke Sistem</h2>
+            <p class="text-muted small mb-0">Gunakan akun terdaftar yang diberikan oleh administrator Puskesmas.</p>
+          </div>
+
+          <form method="post" action="{{ url_for('login') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+              <label for="username" class="form-label fw-semibold small text-secondary">Username</label>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text bg-pkm-soft text-pkm border-end-0">
+                  <i class="bi bi-person-fill"></i>
+                </span>
+                <input
+                  type="text"
+                  class="form-control border-start-0 fs-6"
+                  id="username"
+                  name="username"
+                  value="{{ entered_username or '' }}"
+                  placeholder="Masukkan username"
+                  autocomplete="username"
+                  required
+                  autofocus
+                >
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="password" class="form-label fw-semibold small text-secondary">Password</label>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text bg-pkm-soft text-pkm border-end-0">
+                  <i class="bi bi-key-fill"></i>
+                </span>
+                <input
+                  type="password"
+                  class="form-control border-start-0 fs-6"
+                  id="password"
+                  name="password"
+                  placeholder="Masukkan password"
+                  autocomplete="current-password"
+                  required
+                >
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-pkm btn-lg w-100 fs-6 py-2 shadow-sm">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Dashboard
+            </button>
+          </form>
+
+          <div class="mt-4 pt-3 border-top text-center">
+            <small class="text-muted">
+              <i class="bi bi-info-circle me-1 text-pkm"></i>
+              Setiap percobaan login dicatat pada log keamanan sistem.
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

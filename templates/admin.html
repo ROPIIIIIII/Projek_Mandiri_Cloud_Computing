@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin | Puskesmas Pasawahan - Sistem Informasi Klinik{% endblock %}
+
+{% block content %}
+<!-- Header Panel Admin -->
+<div class="hero-strip p-4 mb-4">
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge rounded-pill badge-role-admin px-3 py-1">
+          <i class="bi bi-shield-lock-fill me-1"></i>Akses Terbatas &bull; ADMIN Only
+        </span>
+      </div>
+      <h1 class="h3 fw-bold text-pkm mb-1">Panel Petugas Puskesmas (Admin)</h1>
+      <p class="text-secondary mb-0">
+        Kelola jadwal praktik dokter serta data kunjungan pasien Puskesmas Pasawahan secara aman.
+      </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('jadwal_tambah') }}" class="btn btn-pkm">
+        <i class="bi bi-calendar-plus me-1"></i>Tambah Jadwal
+      </a>
+      <a href="{{ url_for('pasien_tambah') }}" class="btn btn-outline-pkm bg-white">
+        <i class="bi bi-person-plus-fill me-1"></i>Tambah Pasien
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Ringkasan Admin -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="kpi-card p-3 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon kpi-icon-teal"><i class="bi bi-calendar2-week-fill"></i></div>
+      <div>
+        <div class="text-muted small">Total Jadwal</div>
+        <div class="fs-3 fw-bold text-pkm lh-sm">{{ summary.total_dokter }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="kpi-card p-3 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon kpi-icon-emerald"><i class="bi bi-building-fill-check"></i></div>
+      <div>
+        <div class="text-muted small">Poli Aktif</div>
+        <div class="fs-3 fw-bold text-success lh-sm">{{ summary.total_poli }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="kpi-card p-3 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon kpi-icon-cyan"><i class="bi bi-people-fill"></i></div>
+      <div>
+        <div class="text-muted small">Total Kuota Harian</div>
+        <div class="fs-3 fw-bold text-info-emphasis lh-sm">{{ summary.total_kuota }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="kpi-card p-3 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon kpi-icon-amber"><i class="bi bi-file-earmark-medical-fill"></i></div>
+      <div>
+        <div class="text-muted small">Kunjungan Pasien</div>
+        <div class="fs-3 fw-bold text-warning-emphasis lh-sm">{{ total_pasien }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Manajemen Jadwal Dokter -->
+<div class="card card-pkm overflow-hidden mb-4">
+  <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+    <div>
+      <h2 class="h5 fw-bold text-pkm mb-0">
+        <i class="bi bi-calendar-check-fill me-2"></i>Manajemen Jadwal Dokter
+      </h2>
+      <small class="text-muted">Tambah, perbarui, atau hapus jadwal praktik dokter.</small>
+    </div>
+    <a href="{{ url_for('jadwal_tambah') }}" class="btn btn-sm btn-pkm">
+      <i class="bi bi-plus-lg me-1"></i>Tambah Jadwal Baru
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover table-pkm mb-0">
+      <thead>
+        <tr>
+          <th class="ps-4">Kode</th>
+          <th>Nama Dokter / Nakes</th>
+          <th>Poli</th>
+          <th>Hari Praktik</th>
+          <th>Jam Praktik</th>
+          <th class="text-center">Kuota</th>
+          <th class="text-center">Status</th>
+          <th class="text-center pe-4">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in jadwal_list %}
+        <tr>
+          <td class="ps-4 fw-semibold font-monospace text-pkm">{{ row.kode_jadwal }}</td>
+          <td class="fw-semibold">{{ row.nama_dokter }}</td>
+          <td><span class="badge rounded-pill badge-poli px-3 py-1">{{ row.poli }}</span></td>
+          <td>{{ row.hari_praktik }}</td>
+          <td class="text-nowrap">{{ row.jam_praktik }}</td>
+          <td class="text-center fw-semibold">{{ row.kuota_harian }}</td>
+          <td class="text-center">
+            {% if row.status == 'Tersedia' %}
+            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-1">Tersedia</span>
+            {% else %}
+            <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-3 py-1">Penuh</span>
+            {% endif %}
+          </td>
+          <td class="text-center pe-4 text-nowrap">
+            <a href="{{ url_for('jadwal_edit', jadwal_id=row.id) }}" class="btn btn-sm btn-outline-pkm me-1">
+              <i class="bi bi-pencil-square"></i> Edit
+            </a>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger"
+              data-bs-toggle="modal"
+              data-bs-target="#hapusJadwalModal{{ row.id }}"
+            >
+              <i class="bi bi-trash"></i> Hapus
+            </button>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-muted">Belum ada data jadwal dokter.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Data Kunjungan Pasien (Sensitif Medis) -->
+<div class="card card-pkm overflow-hidden">
+  <div class="card-header bg-white border-bottom py-3 px-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+      <div>
+        <h2 class="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2 flex-wrap">
+          <span><i class="bi bi-clipboard2-pulse-fill text-danger me-1"></i>Data Kunjungan Pasien</span>
+          <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle small fw-semibold">
+            <i class="bi bi-lock-fill me-1"></i>Data Sensitif Medis
+          </span>
+        </h2>
+        <small class="text-muted">Hanya dapat diakses oleh role ADMIN berdasarkan prinsip Least Privilege.</small>
+      </div>
+      <a href="{{ url_for('pasien_tambah') }}" class="btn btn-sm btn-pkm">
+        <i class="bi bi-person-plus-fill me-1"></i>Tambah Kunjungan
+      </a>
+    </div>
+
+    <div class="sensitive-banner px-3 py-2 small d-flex align-items-center gap-2">
+      <i class="bi bi-shield-exclamation fs-5"></i>
+      <span><strong>Peringatan Kerahasiaan:</strong> Informasi rekam medis dan keluhan pasien bersifat rahasia. Dilarang menyebarkan data di luar kewenangan operasional Puskesmas.</span>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover table-pkm mb-0">
+      <thead>
+        <tr>
+          <th class="ps-4">No. RM</th>
+          <th>Nama Pasien</th>
+          <th>Poli Tujuan</th>
+          <th>Keluhan</th>
+          <th class="text-center">Tanggal Kunjungan</th>
+          <th class="text-center pe-4">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pasien_list %}
+        <tr>
+          <td class="ps-4 fw-semibold font-monospace text-danger">{{ p.no_rm }}</td>
+          <td class="fw-semibold">{{ p.nama_pasien }}</td>
+          <td><span class="badge rounded-pill badge-poli px-3 py-1">{{ p.poli_tujuan }}</span></td>
+          <td>{{ p.keluhan }}</td>
+          <td class="text-center text-nowrap">{{ p.tanggal_kunjungan }}</td>
+          <td class="text-center pe-4 text-nowrap">
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger"
+              data-bs-toggle="modal"
+              data-bs-target="#hapusPasienModal{{ p.id }}"
+            >
+              <i class="bi bi-trash"></i> Hapus
+            </button>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center py-4 text-muted">Belum ada data kunjungan pasien.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus Jadwal -->
+{% for row in jadwal_list %}
+<div class="modal fade" id="hapusJadwalModal{{ row.id }}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-danger-subtle text-danger-emphasis">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>Konfirmasi Hapus Jadwal
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body">
+        Apakah Anda yakin ingin menghapus jadwal <strong>{{ row.kode_jadwal }}</strong> ({{ row.nama_dokter }} &ndash; {{ row.poli }})?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+        <form method="post" action="{{ url_for('jadwal_hapus', jadwal_id=row.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>Ya, Hapus
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- Modal Konfirmasi Hapus Pasien -->
+{% for p in pasien_list %}
+<div class="modal fade" id="hapusPasienModal{{ p.id }}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-danger-subtle text-danger-emphasis">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>Konfirmasi Hapus Data Pasien
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body">
+        Apakah Anda yakin ingin menghapus data kunjungan pasien dengan No. RM <strong>{{ p.no_rm }}</strong> (<strong>{{ p.nama_pasien }}</strong>)? Tindakan ini tidak dapat dibatalkan.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+        <form method="post" action="{{ url_for('pasien_hapus', pasien_id=p.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>Ya, Hapus
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

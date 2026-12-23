@@ -1,0 +1,27 @@
+# Exclude secrets & environment files
+.env
+.env.*
+!.env.example
+
+# Exclude SQLite databases and runtime data
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/
+
+# Exclude Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Exclude Git, IDE, and OS files
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
